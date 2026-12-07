@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Rescue - Dark</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif
+        }
+
+        body {
+            display: flex;
+            background: #0b1120;
+            color: #fff;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 230px;
+            background: #0f172a;
+            color: #fff;
+            padding: 24px 16px;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid #1e293b
+        }
+
+        .sidebar h2 {
+            font-size: 22px;
+            margin-bottom: 30px
+        }
+
+        .sidebar h2 span {
+            color: #4ade80
+        }
+
+        .menu {
+            list-style: none
+        }
+
+        .menu li {
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            color: #94a3b8
+        }
+
+        .menu li.active,
+        .menu li:hover {
+            background: #1e293b;
+            color: #fff
+        }
+
+        .menu li.active {
+            border-left: 4px solid #22c55e
+        }
+
+        .user {
+            position: absolute;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            background: #1e293b;
+            padding: 12px;
+            border-radius: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .main {
+            margin-left: 230px;
+            flex: 1;
+            padding: 28px
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px
+        }
+
+        .top h1 {
+            font-size: 26px
+        }
+
+        .top p {
+            color: #94a3b8;
+            margin-top: 4px
+        }
+
+        .btn-green {
+            background: #22c55e;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 22px
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #334155
+        }
+
+        .card small {
+            color: #94a3b8
+        }
+
+        .card h2 {
+            font-size: 28px;
+            margin: 6px 0;
+            color: #fff
+        }
+
+        .card span {
+            font-size: 13px;
+            color: #4ade80;
+            font-weight: 600
+        }
+
+        .search {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px
+        }
+
+        .search input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            outline: none;
+            background: #1e293b;
+            color: #fff
+        }
+
+        .search select {
+            padding: 12px;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #1e293b;
+            color: #fff
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px
+        }
+
+        .food {
+            background: #1e293b;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #334155
+        }
+
+        .food img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover
+        }
+
+        .food-body {
+            padding: 16px
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .available {
+            background: #14532d;
+            color: #bbf7d0
+        }
+
+        .claimed {
+            background: #7c2d12;
+            color: #fed7aa
+        }
+
+        .food-body h3 {
+            font-size: 17px;
+            color: #fff
+        }
+
+        .food-body p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin: 4px 0
+        }
+
+        .food-body .time {
+            color: #f87171 !important;
+            font-weight: 600;
+            font-size: 13px
+        }
+
+        .claim {
+            width: 100%;
+            margin-top: 12px;
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            background: #22c55e;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .claim:disabled {
+            background: #334155;
+            color: #94a3b8;
+            cursor: not-allowed
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            align-items: center;
+            justify-content: center;
+            z-index: 99
+        }
+
+        .modal-box {
+            background: #1e293b;
+            padding: 24px;
+            border-radius: 16px;
+            width: 400px;
+            max-width: 90%;
+            color: #fff
+        }
+
+        .modal-box input {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #0f172a;
+            color: #fff
+        }
+
+        @media(max-width:900px) {
+            .sidebar {
+                display: none
+            }
+
+            .main {
+                margin-left: 0
+            }
+
+            .grid,
+            .stats {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>🍽️ Food <span>Rescue</span></h2>
+        <ul class="menu">
+            <li class="active" onclick="filterAll(this)">🏠 Home</li>
+            <li onclick="filterAvailable(this)">🥗 Available Food</li>
+            <li onclick="filterClaimed(this)">✅ My Claims</li>
+        </ul>
+        <div class="user">
+            <div
+                style="width:38px;height:38px;background:#22c55e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff">
+                L</div>
+            <div><b>Lahari</b><br><small style="color:#94a3b8">Food Rescuer</small></div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="top">
+            <div>
+                <h1>Available Food</h1>
+                <p>Good food should never go to waste.</p>
+            </div>
+            <button class="btn-green" onclick="openModal()">+ New Listing</button>
+        </div>
+        <div class="stats">
+            <div class="card"><small>Active Listings</small>
+                <h2 id="cActive">0</h2><span>▲ Live now</span>
+            </div>
+            <div class="card"><small>Your Claims</small>
+                <h2 id="cClaimed">0</h2><span>▲ Claimed by you</span>
+            </div>
+            <div class="card"><small>Food Saved</small>
+                <h2 id="cSaved">0 kg</h2><span>▲ No waste</span>
+            </div>
+        </div>
+        <div class="search">
+            <input id="search" placeholder="🔍 Search food, location..." oninput="render()">
+            <select id="filter" onchange="render()">
+                <option value="all">All Food</option>
+                <option value="available">Available</option>
+                <option value="claimed">Claimed</option>
+            </select>
+        </div>
+        <div class="grid" id="grid"></div>
+        <p id="empty" style="text-align:center;color:#94a3b8;margin-top:30px;display:none">No food yet. + New Listing
+            tho add chey!</p>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-box">
+            <h3>Add New Food</h3>
+            <input id="fName" placeholder="Food name - Ex: Veg Biryani">
+            <input id="fQty" placeholder="Quantity - Ex: 10 plates">
+            <input id="fLoc" placeholder="Location - Ex: Vizag, MVP Colony">
+            <input id="fTime" placeholder="Time left - Ex: 2 hrs left">
+            <input id="fImg" placeholder="Photo link (optional)">
+            <button class="claim" onclick="addFood()">Add Food</button>
+            <button onclick="closeModal()"
+                style="width:100%;margin-top:8px;padding:10px;border:none;background:#334155;color:#fff;border-radius:10px;cursor:pointer">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        let foods = [];
+        let currentFilter = 'all';
+
+        let demoFoods = [
+            { id: '1', name: 'Veg Biryani', quantity: '10 plates', location: 'Vizag, MVP Colony', timeLeft: '2 hrs left', image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600', status: 'available' },
+            { id: '2', name: 'Fresh Sandwiches', quantity: '8 pieces', location: 'Vizag, Beach Road', timeLeft: '1 hr left', image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600', status: 'available' },
+            { id: '3', name: 'Fruit Salad', quantity: '5 bowls', location: 'Vizag, Dwaraka Nagar', timeLeft: '3 hrs left', image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600', status: 'available' },
+            { id: '4', name: 'Idli Sambar', quantity: '15 plates', location: 'Vizag, Gajuwaka', timeLeft: '2 hrs left', image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600', status: 'available' },
+            { id: '5', name: 'Chicken Curry', quantity: '6 plates', location: 'Vizag, Siripuram', timeLeft: '1 hr left', image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600', status: 'available' },
+            { id: '6', name: 'Chocolate Cake', quantity: '1 cake', location: 'Vizag, Maddilapalem', timeLeft: '4 hrs left', image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600', status: 'available' }
+        ];
+
+        async function load() {
+            try {
+                let r = await fetch('/api/food');
+                let data = await r.json();
+                if (Array.isArray(data) && data.length > 0) { foods = data; }
+                else if (data && Array.isArray(data.foods) && data.foods.length > 0) { foods = data.foods; }
+                else { foods = demoFoods; }
+            } catch (e) { foods = demoFoods; }
+            render();
+        }
+
+        function getName(x) { return x.name || x.title || x.foodName || x.food || x.item || 'Tasty Food'; }
+        function getLoc(x) { return x.location || x.place || x.address || x.area || 'Vizag'; }
+        function getQty(x) { return x.quantity || x.qty || x.servings || x.amount || ''; }
+        function getTime(x) { return x.timeLeft || x.time || x.expiry || x.expiresIn || '2 hrs left'; }
+        function getImg(x) { return x.image || x.img || x.photo || x.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600'; }
+
+        function render() {
+            let q = document.getElementById('search').value.toLowerCase();
+            let f = document.getElementById('filter').value;
+            let list = foods.filter(x => {
+                let matchQ = getName(x).toLowerCase().includes(q) || getLoc(x).toLowerCase().includes(q);
+                let matchF = f === 'all' || (x.status || 'available') === f;
+                let matchMenu = currentFilter === 'all' || (x.status || 'available') === currentFilter;
+                return matchQ && matchF && matchMenu;
+            });
+            let active = foods.filter(x => (x.status || 'available') === 'available').length;
+            let claimed = foods.filter(x => x.status === 'claimed').length;
+            document.getElementById('cActive').innerText = active;
+            document.getElementById('cClaimed').innerText = claimed;
+            document.getElementById('cSaved').innerText = (claimed * 2) + ' kg';
+            document.getElementById('grid').innerHTML = list.map(x => `
+    <div class="food">
+      <img src="${getImg(x)}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600'">
+      <div class="food-body">
+        <span class="badge ${x.status === 'claimed' ? 'claimed' : 'available'}">${x.status === 'claimed' ? '● Claimed' : '● Available'}</span>
+        <h3>${getName(x)}</h3>
+        <p>📍 ${getLoc(x)} • ${getQty(x)}</p>
+        <p class="time">⏰ ${getTime(x)}</p>
+        <button class="claim" ${x.status === 'claimed' ? 'disabled' : ''} onclick="claimFood('${x.id}')">${x.status === 'claimed' ? 'Claimed ✓' : 'Claim Food'}</button>
+      </div>
+    </div>`).join('');
+            document.getElementById('empty').style.display = list.length ? 'none' : 'block';
+        }
+
+        async function claimFood(id) {
+            let item = foods.find(x => String(x.id) === String(id));
+            if (item) item.status = 'claimed';
+            render();
+            try { await fetch('/api/food/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'claimed' }) }); } catch (e) { }
+        }
+
+        async function addFood() {
+            let name = document.getElementById('fName').value.trim();
+            if (!name) return alert('Food name ivvu!');
+            let newFood = { id: Date.now().toString(), name: name, quantity: document.getElementById('fQty').value || '1 plate', location: document.getElementById('fLoc').value || 'Vizag', timeLeft: document.getElementById('fTime').value || '2 hrs left', image: document.getElementById('fImg').value || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600', status: 'available' };
+            foods.unshift(newFood);
+            render();
+            closeModal();
+            document.getElementById('fName').value = ''; document.getElementById('fQty').value = ''; document.getElementById('fLoc').value = ''; document.getElementById('fTime').value = ''; document.getElementById('fImg').value = '';
+            try { await fetch('/api/food', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newFood) }); } catch (e) { }
+        }
+
+        function openModal() { document.getElementById('modal').style.display = 'flex' }
+        function closeModal() { document.getElementById('modal').style.display = 'none' }
+        function filterAll(el) { setMenu(el); currentFilter = 'all'; render() }
+        function filterAvailable(el) { setMenu(el); currentFilter = 'available'; render() }
+        function filterClaimed(el) { setMenu(el); currentFilter = 'claimed'; render() }
+        function setMenu(el) { document.querySelectorAll('.menu li').forEach(l => l.classList.remove('active')); el.classList.add('active') }
+        load();
+    </script>
+</body>
+
+</html>
